@@ -3,301 +3,282 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Vladmainproject
+// ================= ЗАДАЧА 2: СТУДЕНТ =================
+class Student
 {
-    class Student
-    {
-        public string Surname;
-        public string Name;
-        public int BirthYear;
-        public string Exam;
-        public int Points;
+    public string Фамилия, Имя, Экзамен;
+    public int ГодРождения, Баллы;
 
-        public override string ToString()
+    public Student(string фамилия, string имя, int год, string экзамен, int баллы)
+    {
+        Фамилия = фамилия; Имя = имя; ГодРождения = год; Экзамен = экзамен; Баллы = баллы;
+    }
+
+    public override string ToString() => $"{Фамилия} {Имя} | {ГодРождения} | {Экзамен} | {Баллы}";
+}
+
+// ================= ЗАДАЧА 3: БАБУЛЯ =================
+class Бабуля
+{
+    public string Имя;
+    public int Возраст;
+    public List<string> Болезни = new List<string>();
+    public List<string> Лекарства = new List<string>();
+
+    public Бабуля(string имя, int возраст) { Имя = имя; Возраст = возраст; }
+
+    public void ДобавитьБолезнь(string болезнь, string лекарство)
+    {
+        Болезни.Add(болезнь); Лекарства.Add(лекарство);
+    }
+}
+
+// ================= ЗАДАЧА 3: БОЛЬНИЦА =================
+class Больница
+{
+    public string Название;
+    public List<string> ЛечимыеБолезни = new List<string>();
+    public int Вместимость;
+    public List<Бабуля> Пациенты = new List<Бабуля>();
+
+    public Больница(string название, int вместимость, params string[] болезни)
+    {
+        Название = название; Вместимость = вместимость;
+        ЛечимыеБолезни.AddRange(болезни);
+    }
+
+    public bool ЕстьМесто() => Пациенты.Count < Вместимость;
+
+    public bool Лечит(Бабуля б)
+    {
+        if (б.Болезни.Count == 0) return true;
+        int лечимых = б.Болезни.Count(x => ЛечимыеБолезни.Contains(x));
+        return лечимых > б.Болезни.Count / 2.0;
+    }
+
+    public void Принять(Бабуля б) => Пациенты.Add(б);
+
+    public double ПроцентЗаполненности()
+        => Вместимость == 0 ? 0 : (double)Пациенты.Count / Вместимость * 100;
+}
+
+class Program
+{
+    static void Main()
+    {
+        Задача1();
+        Задача2();
+        Задача3();
+        Задача4();
+        Console.ReadKey();
+    }
+
+    // ================= ЗАДАЧА 1 =================
+    static void Задача1()
+    {
+        Console.WriteLine("\n===== ЗАДАЧА 1 =====");
+
+        List<string> pictures = new List<string>();
+        for (int i = 1; i <= 32; i++)
         {
-            return $"{Surname} {Name}, {BirthYear} г.р., экзамен: {Exam}, баллы: {Points}";
+            pictures.Add($"pic{i}.jpg");
+            pictures.Add($"pic{i}.jpg");
+        }
+
+        Console.WriteLine("Исходный:");
+        for (int i = 0; i < pictures.Count; i++) Console.Write($"{i}:{pictures[i]} ");
+        Console.WriteLine();
+
+        Random rnd = new Random();
+        for (int i = pictures.Count - 1; i > 0; i--)
+        {
+            int j = rnd.Next(0, i + 1);
+            string t = pictures[i]; pictures[i] = pictures[j]; pictures[j] = t;
+        }
+
+        Console.WriteLine("Перемешанный:");
+        for (int i = 0; i < pictures.Count; i++) Console.Write($"{i}:{pictures[i]} ");
+        Console.WriteLine();
+    }
+
+    // ================= ЗАДАЧА 2 =================
+    static void Задача2()
+    {
+        Console.WriteLine("\n===== ЗАДАЧА 2 =====");
+        string path = "students.txt";
+
+        if (!File.Exists(path))
+        {
+            File.WriteAllLines(path, new[]
+            {
+                "Иванов;Иван;2005;Математика;80",
+                "Петров;Пётр;2004;Физика;75",
+                "Сидоров;Сидор;2005;Информатика;90",
+                "Смирнов;Алексей;2004;Математика;60",
+                "Кузнецов;Дмитрий;2005;Физика;85",
+                "Попов;Сергей;2004;Информатика;70",
+                "Васильев;Андрей;2005;Математика;95",
+                "Соколов;Михаил;2004;Физика;65",
+                "Михайлов;Николай;2005;Информатика;88",
+                "Новиков;Олег;2004;Математика;72"
+            });
+        }
+
+        Dictionary<string, Student> students = new Dictionary<string, Student>();
+        foreach (string line in File.ReadAllLines(path))
+        {
+            string[] p = line.Split(';');
+            Student s = new Student(p[0], p[1], int.Parse(p[2]), p[3], int.Parse(p[4]));
+            students[$"{s.Фамилия} {s.Имя}"] = s;
+        }
+
+        while (true)
+        {
+            Console.WriteLine("\nМеню: Новый студент / Удалить / Сортировать / Выход");
+            Console.Write("Команда: ");
+            string cmd = Console.ReadLine();
+            if (cmd == "Выход") break;
+
+            if (cmd == "Новый студент")
+            {
+                Console.Write("Фамилия: "); string fam = Console.ReadLine();
+                Console.Write("Имя: "); string name = Console.ReadLine();
+                Console.Write("Год: "); int year = int.Parse(Console.ReadLine());
+                Console.Write("Экзамен: "); string exam = Console.ReadLine();
+                Console.Write("Баллы: "); int score = int.Parse(Console.ReadLine());
+                students[$"{fam} {name}"] = new Student(fam, name, year, exam, score);
+                Console.WriteLine("Добавлен.");
+            }
+            else if (cmd == "Удалить")
+            {
+                Console.Write("Фамилия: "); string fam = Console.ReadLine();
+                Console.Write("Имя: "); string name = Console.ReadLine();
+                Console.WriteLine(students.Remove($"{fam} {name}") ? "Удалён." : "Не найден.");
+            }
+            else if (cmd == "Сортировать")
+            {
+                foreach (var s in students.Values.OrderBy(x => x.Баллы))
+                    Console.WriteLine(s);
+            }
         }
     }
 
-    class Grandma
+    // ================= ЗАДАЧА 3 =================
+    static void Задача3()
     {
-        public string Name;
-        public int Age;
-        public List<string> Diseases = new List<string>();
+        Console.WriteLine("\n===== ЗАДАЧА 3 =====");
 
-        public override string ToString()
+        Stack<Больница> больницы = new Stack<Больница>();
+        больницы.Push(new Больница("Городская", 2, "Простуда", "Грипп"));
+        больницы.Push(new Больница("Кардиоцентр", 1, "Гипертония", "Аритмия"));
+        больницы.Push(new Больница("Терапевтическая", 3, "Простуда", "Гастрит", "Грипп"));
+
+        Queue<Бабуля> бабули = new Queue<Бабуля>();
+        List<Бабуля> всеБабули = new List<Бабуля>();
+
+        Console.WriteLine("Ввод бабуль (пустое имя — конец):");
+        while (true)
         {
-            string d = Diseases.Count == 0 ? "нет болезней" : string.Join(", ", Diseases);
-            return $"{Name}, {Age} лет, болезни: [{d}]";
+            Console.Write("Имя: "); string имя = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(имя)) break;
+            Console.Write("Возраст: "); int возраст = int.Parse(Console.ReadLine());
+            Бабуля б = new Бабуля(имя, возраст);
+            Console.Write("Сколько болезней? "); int n = int.Parse(Console.ReadLine());
+            for (int i = 0; i < n; i++)
+            {
+                Console.Write($"Болезнь {i + 1}: "); string бол = Console.ReadLine();
+                Console.Write($"Лекарство от {бол}: "); string лек = Console.ReadLine();
+                б.ДобавитьБолезнь(бол, лек);
+            }
+            бабули.Enqueue(б);
+            всеБабули.Add(б);
+        }
+
+        while (бабули.Count > 0)
+        {
+            Бабуля б = бабули.Dequeue();
+            Больница найдена = null;
+
+            foreach (Больница бл in больницы)
+                if (бл.ЕстьМесто() && бл.Лечит(б)) { найдена = бл; break; }
+
+            if (найдена == null && б.Болезни.Count == 0)
+                foreach (Больница бл in больницы)
+                    if (бл.ЕстьМесто()) { найдена = бл; break; }
+
+            if (найдена != null) { найдена.Принять(б); Console.WriteLine($"{б.Имя} → {найдена.Название}"); }
+            else Console.WriteLine($"{б.Имя} осталась на улице плакать :(");
+        }
+
+        Console.WriteLine("\n--- БАБУЛИ ---");
+        foreach (Бабуля б in всеБабули)
+            Console.WriteLine($"{б.Имя} ({б.Возраст}): {string.Join(", ", б.Болезни)}");
+
+        Console.WriteLine("\n--- БОЛЬНИЦЫ ---");
+        foreach (Больница бл in больницы)
+        {
+            Console.WriteLine($"\n{бл.Название} (вместимость {бл.Вместимость})");
+            Console.WriteLine($"Лечит: {string.Join(", ", бл.ЛечимыеБолезни)}");
+            Console.WriteLine($"Пациентов: {бл.Пациенты.Count}");
+            Console.WriteLine($"Заполненность: {бл.ПроцентЗаполненности():F1}%");
+            foreach (Бабуля б in бл.Пациенты)
+                Console.WriteLine($"  - {б.Имя} ({б.Возраст})");
         }
     }
 
-    class Hospital
+    // ================= ЗАДАЧА 4 =================
+    static void Задача4()
     {
-        public string Name;
-        public List<string> Cures = new List<string>();
-        public int Capacity;
-        public List<Grandma> Patients = new List<Grandma>();
+        Console.WriteLine("\n===== ЗАДАЧА 4 =====");
 
-        public override string ToString()
+        var graph = new Dictionary<string, List<string>>
         {
-            string cures = string.Join(", ", Cures);
-            double percent = Capacity == 0 ? 0 : (double)Patients.Count / Capacity * 100;
-            return $"{Name} | лечит: [{cures}] | пациентов: {Patients.Count}/{Capacity} ({percent:F1}%)";
-        }
+            ["A"] = new List<string> { "B", "C" },
+            ["B"] = new List<string> { "A", "D", "E" },
+            ["C"] = new List<string> { "A", "F" },
+            ["D"] = new List<string> { "B" },
+            ["E"] = new List<string> { "B", "F" },
+            ["F"] = new List<string> { "C", "E", "G" },
+            ["G"] = new List<string> { "F" }
+        };
+
+        Console.Write("Откуда: "); string start = Console.ReadLine();
+        Console.Write("Куда: "); string end = Console.ReadLine();
+
+        List<string> path = BfsShortestPath(graph, start, end);
+        Console.WriteLine(path == null ? "Путь не найден." : "Кратчайший путь: " + string.Join(" → ", path));
     }
 
-    internal class Program
+    static List<string> BfsShortestPath(Dictionary<string, List<string>> graph, string start, string end)
     {
-        static void Task1()
+        Queue<string> queue = new Queue<string>();
+        Dictionary<string, string> parent = new Dictionary<string, string>();
+        HashSet<string> visited = new HashSet<string>();
+
+        queue.Enqueue(start);
+        visited.Add(start);
+        parent[start] = null;
+
+        while (queue.Count > 0)
         {
-            Console.WriteLine("\n===== ПУНКТ 1: Картинки =====");
+            string current = queue.Dequeue();
+            if (current == end) break;
 
-            List<int> pictures = new List<int>();
-            for (int i = 1; i <= 32; i++)
-            {
-                pictures.Add(i);
-                pictures.Add(i);
-            }
-
-            Console.WriteLine("Изначальный List:");
-            Console.WriteLine(string.Join(" ", pictures));
-
-            Random rnd = new Random();
-            for (int i = pictures.Count - 1; i > 0; i--)
-            {
-                int j = rnd.Next(i + 1);
-                int tmp = pictures[i];
-                pictures[i] = pictures[j];
-                pictures[j] = tmp;
-            }
-
-            Console.WriteLine("\nПеремешанный List:");
-            Console.WriteLine(string.Join(" ", pictures));
+            foreach (string neighbor in graph[current])
+                if (!visited.Contains(neighbor))
+                {
+                    visited.Add(neighbor);
+                    parent[neighbor] = current;
+                    queue.Enqueue(neighbor);
+                }
         }
 
-        static void Task2()
-        {
-            Console.WriteLine("\n===== ПУНКТ 2: Студенты =====");
+        if (!visited.Contains(end)) return null;
 
-            string filePath = "students.txt";
-            if (!File.Exists(filePath))
-            {
-                string[] defaultStudents =
-                {
-                    "Иванов Иван 2005 Математика 85",
-                    "Петров Пётр 2004 Физика 72",
-                    "Сидоров Сидор 2005 Информатика 90",
-                    "Кузнецова Анна 2004 Химия 78",
-                    "Смирнов Алексей 2005 Биология 65",
-                    "Попова Мария 2004 Литература 88",
-                    "Васильев Дмитрий 2005 История 74",
-                    "Новикова Елена 2004 География 81",
-                    "Морозов Сергей 2005 Английский 95",
-                    "Фёдорова Ольга 2004 Обществознание 70"
-                };
-                File.WriteAllLines(filePath, defaultStudents);
-                Console.WriteLine($"Создан файл {filePath} с 10 студентами.");
-            }
-
-            Dictionary<string, Student> students = new Dictionary<string, Student>();
-            foreach (string line in File.ReadAllLines(filePath))
-            {
-                string[] p = line.Split(' ');
-                if (p.Length >= 5)
-                {
-                    Student s = new Student
-                    {
-                        Surname = p[0],
-                        Name = p[1],
-                        BirthYear = int.Parse(p[2]),
-                        Exam = p[3],
-                        Points = int.Parse(p[4])
-                    };
-                    students[s.Surname + " " + s.Name] = s;
-                }
-            }
-
-            Console.WriteLine("Загружено студентов: " + students.Count);
-
-            while (true)
-            {
-                Console.WriteLine("\nМеню:");
-                Console.WriteLine("  Новый студент  — добавить");
-                Console.WriteLine("  Удалить        — удалить по Фамилии Имени");
-                Console.WriteLine("  Сортировать    — сортировка по баллам");
-                Console.WriteLine("  Показать       — вывести всех");
-                Console.WriteLine("  Выход          — выйти из меню");
-                Console.Write("Введите команду: ");
-                string cmd = Console.ReadLine();
-
-                if (cmd == "Выход") break;
-
-                if (cmd == "Новый студент")
-                {
-                    Console.Write("Фамилия: "); string sur = Console.ReadLine();
-                    Console.Write("Имя: "); string nm = Console.ReadLine();
-                    Console.Write("Год рождения: "); int yr = int.Parse(Console.ReadLine());
-                    Console.Write("Экзамен: "); string ex = Console.ReadLine();
-                    Console.Write("Баллы: "); int pts = int.Parse(Console.ReadLine());
-
-                    Student s = new Student { Surname = sur, Name = nm, BirthYear = yr, Exam = ex, Points = pts };
-                    students[sur + " " + nm] = s;
-                    Console.WriteLine("Студент добавлен.");
-                }
-                else if (cmd == "Удалить")
-                {
-                    Console.Write("Фамилия Имя для удаления: ");
-                    string key = Console.ReadLine();
-                    if (students.Remove(key))
-                        Console.WriteLine("Удалён.");
-                    else
-                        Console.WriteLine("Не найден.");
-                }
-                else if (cmd == "Сортировать")
-                {
-                    var sorted = students.Values.OrderBy(s => s.Points).ToList();
-                    Console.WriteLine("Отсортировано по баллам (возрастание):");
-                    foreach (var s in sorted)
-                        Console.WriteLine("  " + s);
-                }
-                else if (cmd == "Показать")
-                {
-                    foreach (var s in students.Values)
-                        Console.WriteLine("  " + s);
-                }
-            }
-        }
-
-        static void Task3()
-        {
-            Console.WriteLine("\n===== ПУНКТ 3: Бабули и Больницы =====");
-
-            Stack<Hospital> hospitals = new Stack<Hospital>();
-
-            Hospital h1 = new Hospital { Name = "Городская", Capacity = 2 };
-            h1.Cures.Add("Грипп"); h1.Cures.Add("Кашель"); h1.Cures.Add("Простуда");
-
-            Hospital h2 = new Hospital { Name = "Областная", Capacity = 1 };
-            h2.Cures.Add("Давление"); h2.Cures.Add("Сердце");
-
-            Hospital h3 = new Hospital { Name = "Частная", Capacity = 3 };
-            h3.Cures.Add("Аллергия"); h3.Cures.Add("Грипп"); h3.Cures.Add("Давление");
-
-            hospitals.Push(h1);
-            hospitals.Push(h2);
-            hospitals.Push(h3);
-
-            Queue<Grandma> grandmas = new Queue<Grandma>();
-
-            Console.WriteLine("Введите бабуль. Для завершения введите пустое имя.");
-            while (true)
-            {
-                Console.Write("Имя бабули (Enter — закончить): ");
-                string name = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(name)) break;
-
-                Console.Write("Возраст: ");
-                int age = int.Parse(Console.ReadLine());
-
-                Grandma g = new Grandma { Name = name, Age = age };
-
-                Console.Write("Болезни через запятую (Enter — нет болезней): ");
-                string dis = Console.ReadLine();
-                if (!string.IsNullOrWhiteSpace(dis))
-                {
-                    foreach (string d in dis.Split(','))
-                        g.Diseases.Add(d.Trim());
-                }
-                grandmas.Enqueue(g);
-            }
-
-            if (grandmas.Count == 0)
-            {
-                Console.WriteLine("Добавлю тестовых бабуль для демонстрации.");
-                var g1 = new Grandma { Name = "Баба Нюра", Age = 78 };
-                g1.Diseases.Add("Грипп"); g1.Diseases.Add("Давление");
-                grandmas.Enqueue(g1);
-
-                var g2 = new Grandma { Name = "Баба Зина", Age = 85 };
-                g2.Diseases.Add("Аллергия");
-                grandmas.Enqueue(g2);
-
-                var g3 = new Grandma { Name = "Баба Валя", Age = 70 };
-                grandmas.Enqueue(g3);
-
-                var g4 = new Grandma { Name = "Баба Катя", Age = 90 };
-                g4.Diseases.Add("Рак"); g4.Diseases.Add("Диабет");
-                grandmas.Enqueue(g4);
-            }
-
-            Console.WriteLine("\n--- Распределение бабуль по больницам ---");
-
-            while (grandmas.Count > 0)
-            {
-                Grandma g = grandmas.Dequeue();
-                bool placed = false;
-
-                Console.WriteLine($"\nПришла: {g}");
-
-                if (g.Diseases.Count == 0)
-                {
-                    foreach (Hospital h in hospitals)
-                    {
-                        if (h.Patients.Count < h.Capacity)
-                        {
-                            h.Patients.Add(g);
-                            Console.WriteLine($"  → в {h.Name} (просто спросить)");
-                            placed = true;
-                            break;
-                        }
-                    }
-                }
-                else
-                {
-                    foreach (Hospital h in hospitals)
-                    {
-                        if (h.Patients.Count >= h.Capacity) continue;
-
-                        int matches = 0;
-                        foreach (string d in g.Diseases)
-                            if (h.Cures.Contains(d)) matches++;
-
-                        double percent = (double)matches / g.Diseases.Count * 100;
-                        if (percent > 50)
-                        {
-                            h.Patients.Add(g);
-                            Console.WriteLine($"  → в {h.Name} (лечит {percent:F0}% болезней)");
-                            placed = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!placed)
-                    Console.WriteLine("  ✗ осталась на улице плакать");
-            }
-
-            Console.WriteLine("\n--- Все бабули в больницах ---");
-            foreach (Hospital h in hospitals)
-                foreach (Grandma g in h.Patients)
-                    Console.WriteLine("  " + g);
-
-            Console.WriteLine("\n--- Все больницы ---");
-            foreach (Hospital h in hospitals)
-                Console.WriteLine("  " + h);
-        }
-
-
-
-        static void Main(string[] args)
-        {
-            Task1();
-            Task2();
-            Task3();
-
-            Console.WriteLine("\nНажмите любую клавишу для выхода...");
-            Console.ReadKey();
-        }
+        List<string> path = new List<string>();
+        string v = end;
+        while (v != null) { path.Add(v); v = parent[v]; }
+        path.Reverse();
+        return path;
     }
 }
