@@ -58,8 +58,7 @@ class Больница
 
     public void Принять(Бабуля б) => Пациенты.Add(б);
 
-    public double ПроцентЗаполненности()
-        => Вместимость == 0 ? 0 : (double)Пациенты.Count / Вместимость * 100;
+    public double ПроцентЗаполненности() => Вместимость == 0 ? 0 : (double)Пациенты.Count / Вместимость * 100;
 }
 
 class Program
@@ -69,7 +68,6 @@ class Program
         Задача1();
         Задача2();
         Задача3();
-        Задача4();
         Console.ReadKey();
     }
 
@@ -105,23 +103,11 @@ class Program
     static void Задача2()
     {
         Console.WriteLine("\n===== ЗАДАЧА 2 =====");
-        string path = "students.txt";
+        string path = @"D:\Влад\Downloads\fio_mail.txt";
 
         if (!File.Exists(path))
         {
-            File.WriteAllLines(path, new[]
-            {
-                "Иванов;Иван;2005;Математика;80",
-                "Петров;Пётр;2004;Физика;75",
-                "Сидоров;Сидор;2005;Информатика;90",
-                "Смирнов;Алексей;2004;Математика;60",
-                "Кузнецов;Дмитрий;2005;Физика;85",
-                "Попов;Сергей;2004;Информатика;70",
-                "Васильев;Андрей;2005;Математика;95",
-                "Соколов;Михаил;2004;Физика;65",
-                "Михайлов;Николай;2005;Информатика;88",
-                "Новиков;Олег;2004;Математика;72"
-            });
+            Console.WriteLine("Файл не найден");
         }
 
         Dictionary<string, Student> students = new Dictionary<string, Student>();
@@ -225,60 +211,6 @@ class Program
                 Console.WriteLine($"  - {б.Имя} ({б.Возраст})");
         }
     }
-
-    // ================= ЗАДАЧА 4 =================
-    static void Задача4()
-    {
-        Console.WriteLine("\n===== ЗАДАЧА 4 =====");
-
-        var graph = new Dictionary<string, List<string>>
-        {
-            ["A"] = new List<string> { "B", "C" },
-            ["B"] = new List<string> { "A", "D", "E" },
-            ["C"] = new List<string> { "A", "F" },
-            ["D"] = new List<string> { "B" },
-            ["E"] = new List<string> { "B", "F" },
-            ["F"] = new List<string> { "C", "E", "G" },
-            ["G"] = new List<string> { "F" }
-        };
-
-        Console.Write("Откуда: "); string start = Console.ReadLine();
-        Console.Write("Куда: "); string end = Console.ReadLine();
-
-        List<string> path = BfsShortestPath(graph, start, end);
-        Console.WriteLine(path == null ? "Путь не найден." : "Кратчайший путь: " + string.Join(" → ", path));
-    }
-
-    static List<string> BfsShortestPath(Dictionary<string, List<string>> graph, string start, string end)
-    {
-        Queue<string> queue = new Queue<string>();
-        Dictionary<string, string> parent = new Dictionary<string, string>();
-        HashSet<string> visited = new HashSet<string>();
-
-        queue.Enqueue(start);
-        visited.Add(start);
-        parent[start] = null;
-
-        while (queue.Count > 0)
-        {
-            string current = queue.Dequeue();
-            if (current == end) break;
-
-            foreach (string neighbor in graph[current])
-                if (!visited.Contains(neighbor))
-                {
-                    visited.Add(neighbor);
-                    parent[neighbor] = current;
-                    queue.Enqueue(neighbor);
-                }
-        }
-
-        if (!visited.Contains(end)) return null;
-
-        List<string> path = new List<string>();
-        string v = end;
-        while (v != null) { path.Add(v); v = parent[v]; }
-        path.Reverse();
-        return path;
+    
     }
 }
